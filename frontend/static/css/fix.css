@@ -1,0 +1,23 @@
+/* Force topbar to very top - add this to end of style.css */
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: hidden !important;
+}
+
+.main-wrapper {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+.topbar {
+  margin-top: 0 !important;
+  padding: 8px 20px !important;
+  height: 48px !important;
+  position: sticky !important;
+  top: 0 !important;
+}
+
+main {
+  padding-top: 16px !important;
+}

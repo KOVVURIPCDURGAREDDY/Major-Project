@@ -42,12 +42,12 @@ def server_error(e):
 
 
 if __name__ == '__main__':
-    print('\n  🔐  FedKeyboard — starting server')
-    print('  Loading vocabulary and model…')
+    print('\n  FedKeyboard - starting server')
+    print('  Loading vocabulary and model...')
     loaded = load_model_state()
     if loaded:
         print('  [OK] Model loaded from checkpoint')
     else:
         print('  [!]  No trained model found -- click "Train Model" in the UI')
-    print('\n  ➜  Open http://localhost:3000\n')
+    print('\n  Open http://localhost:3000\n')
     app.run(host='0.0.0.0', port=3000, debug=False)

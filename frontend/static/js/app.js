@@ -2,6 +2,13 @@
 const $ = id => document.getElementById(id);
 const show = el => { if (el) el.classList.remove('hidden'); };
 const hide = el => { if (el) el.classList.add('hidden'); };
+const TAB_TITLES = {
+  keyboard: 'Keyboard',
+  train: 'Train',
+  personal: 'Personalize',
+  audit: 'Privacy Audit',
+};
+let trainTotalRounds = 25;
 
 async function api(method, path, body) {
   const opts = { method, headers: { 'Content-Type': 'application/json' } };
@@ -22,7 +29,7 @@ document.querySelectorAll('.sidebar-link').forEach(link => {
     const panel = document.getElementById('tab-' + tab);
     if (panel) panel.classList.add('active');
     const section = $('topbar-section');
-    if (section) section.textContent = tab.charAt(0).toUpperCase() + tab.slice(1);
+    if (section) section.textContent = TAB_TITLES[tab] || tab.charAt(0).toUpperCase() + tab.slice(1);
   });
 });
 
@@ -76,6 +83,7 @@ async function refreshConfig() {
     const noise  = cfg.dp_noise_mult ?? cfg.noise_mult ?? 0.1;
     const vocab  = cfg.vocab_size;
     const params = cfg.total_params;
+    trainTotalRounds = rounds;
 
     $('cfg-rounds').textContent = rounds;
     $('cfg-epochs').textContent = epochs;
@@ -149,20 +157,21 @@ function pollTraining() {
   trainPollTimer = setInterval(async () => {
     try {
       const s = await api('GET', '/api/train/status');
+      const totalRounds = s.latest?.total ?? trainTotalRounds;
       const pct = s.rounds_done && s.rounds_done > 0
-        ? Math.round((s.rounds_done / 25) * 100) : 0;
+        ? Math.round((s.rounds_done / totalRounds) * 100) : 0;
       $('train-progress-bar').style.width = pct + '%';
       show($('train-progress-wrap'));
 
       if (s.latest) {
         setTrainStatus(
-          `Round ${s.latest.round}/25 · Loss ${s.latest.loss} · Acc ${(s.latest.acc * 100).toFixed(1)}%`
+          `Round ${s.latest.round}/${totalRounds} · Loss ${s.latest.loss} · Acc ${(s.latest.acc * 100).toFixed(1)}%`
         );
         const pctLabel = $('train-pct-label');
         if (pctLabel) pctLabel.textContent = pct + '%';
         const log = $('train-log');
         show(log);
-        log.textContent = `Round ${s.latest.round}/25 — loss: ${s.latest.loss}  acc: ${(s.latest.acc * 100).toFixed(1)}%  lr: ${s.latest.lr ?? ''}`;
+        log.textContent = `Round ${s.latest.round}/${totalRounds} — loss: ${s.latest.loss}  acc: ${(s.latest.acc * 100).toFixed(1)}%  lr: ${s.latest.lr ?? ''}`;
       }
 
       if (s.error) {
@@ -328,6 +337,18 @@ const PRESETS = [
   { text: 'i want to go to the',              tone: '💬 Social' },
   { text: 'i made homemade bread today and',  tone: '🍳 Food' },
   { text: 'the northern lights in norway',    tone: '✈️ Travel' },
+  { text: 'how are you doing today i',        tone: '💬 Social' },
+  { text: 'the database query is taking',     tone: '💻 Tech' },
+  { text: 'i will be in the meeting',         tone: '💼 Work' },
+  { text: 'the coffee shop near my',          tone: '🍳 Food' },
+  { text: 'the flight is booked and',         tone: '✈️ Travel' },
+  { text: 'let me know if you want',          tone: '💬 Social' },
+  { text: 'the neural network model needs',   tone: '💻 Tech' },
+  { text: 'please make sure the document',    tone: '💼 Work' },
+  { text: 'i want to bake cookies for',       tone: '🍳 Food' },
+  { text: 'the best time to visit',           tone: '✈️ Travel' },
+  { text: 'did you see the game last',        tone: '💬 Social' },
+  { text: 'the api endpoint is returning',    tone: '💻 Tech' },
 ];
 
 PRESETS.forEach(({ text, tone }) => {

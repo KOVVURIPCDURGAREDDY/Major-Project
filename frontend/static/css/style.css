@@ -22,7 +22,7 @@
 }
 
 /* ── Base ──────────────────────────────────────────────────────────────────── */
-body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
 
 /* ── Header ────────────────────────────────────────────────────────────────── */
 header {
@@ -108,14 +108,14 @@ header {
 .theme-btn.active { background: rgba(var(--accent-rgb), .15); border-color: var(--accent); }
 
 /* ── Sidebar ──────────────────────────────────────────────────────────────── */
-.sidebar { position: fixed; top: 0; left: 0; width: 260px; height: 100vh; padding: 24px 18px; display: flex; flex-direction: column; gap: 20px; background: var(--surface); border-right: 1px solid var(--border); z-index: 30; transition: width .3s ease; }
+.sidebar { position: fixed; top: 0; left: 0; width: 260px; height: 100vh; padding: 0 14px 16px; display: flex; flex-direction: column; gap: 0; background: var(--surface); border-right: 1px solid var(--border); z-index: 30; transition: width .3s ease; }
 .sidebar.collapsed { width: 90px; }
 .sidebar.collapsed .sidebar-logo { justify-content: center; }
 .sidebar.collapsed .sidebar-logo-title, .sidebar.collapsed .sidebar-logo-sub, .sidebar.collapsed .sidebar-link-text, .sidebar.collapsed .sidebar-link-badge, .sidebar.collapsed .theme-switcher { display: none; }
 .sidebar.collapsed .sidebar-link { justify-content: center; padding: 14px 12px; }
 .sidebar.collapsed .sidebar-footer { align-items: center; }
 .sidebar.collapsed .sidebar-logo-icon { margin: 0; }
-.sidebar-logo { display: flex; align-items: center; gap: 12px; }
+.sidebar-logo { display: flex; align-items: center; gap: 12px; padding: 16px 0 12px; }
 .sidebar-logo-icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: rgba(var(--accent-rgb), .1); color: var(--accent); }
 .sidebar-logo-title { font-size: 14px; font-weight: 800; color: var(--accent); line-height: 1.1; }
 .sidebar-logo-sub { font-size: 11px; color: var(--muted); line-height: 1.3; }
@@ -126,9 +126,9 @@ header {
 .sidebar-link-icon { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
 .sidebar-link-badge { margin-left: auto; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; color: var(--accent); background: rgba(var(--accent-rgb), .12); }
 .sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 14px; }
-.main-wrapper { margin-left: 260px; min-height: 100vh; transition: margin-left .3s ease; width: calc(100% - 260px); }
+.main-wrapper { margin-left: 260px; min-height: 100vh; transition: margin-left .3s ease; width: calc(100% - 260px); overflow-x: hidden; display: flex; flex-direction: column; }
 .sidebar.collapsed + .main-wrapper { margin-left: 90px; width: calc(100% - 90px); }
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 28px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 20px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; height: 48px; }
 .topbar-breadcrumb { font-size: 13px; font-weight: 700; color: var(--text); }
 .topbar-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .sidebar-toggle { background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .15s, border-color .15s; }
@@ -188,7 +188,7 @@ header {
 }
 
 /* ── Main ──────────────────────────────────────────────────────────────────── */
-main { flex: 1; padding: 24px 28px 32px; max-width: 1100px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 20px; }
+main { flex: 1; padding: 16px 20px; max-width: 1100px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 16px; }
 
 /* ── Section ──────────────────────────────────────────────────────────────── */
 .section-label { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

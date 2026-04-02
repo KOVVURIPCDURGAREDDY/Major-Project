@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FedKeyboard — Privacy-First Next-Word Prediction</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<!-- Particle canvas background -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- ── Sidebar Navigation ──────────────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+    </div>
+    <div>
+      <div class="sidebar-logo-title">FedKeyboard</div>
+      <div class="sidebar-logo-sub">v2.0 · Privacy-First</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a class="sidebar-link active" data-tab="keyboard" href="#">
+      <span class="sidebar-link-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="12" rx="2"/>
+          <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>
+        </svg>
+      </span>
+      <span class="sidebar-link-text">Keyboard</span>
+      <span class="sidebar-link-badge">Live</span>
+    </a>
+    <a class="sidebar-link" data-tab="train" href="#">
+      <span class="sidebar-link-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </span>
+      <span class="sidebar-link-text">Train</span>
+    </a>
+    <a class="sidebar-link" data-tab="personal" href="#">
+      <span class="sidebar-link-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </span>
+      <span class="sidebar-link-text">Personalize</span>
+    </a>
+    <a class="sidebar-link" data-tab="audit" href="#">
+      <span class="sidebar-link-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </span>
+      <span class="sidebar-link-text">Privacy Audit</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div id="model-badge" class="model-badge offline">
+      <span class="status-dot"></span>
+      <span id="model-badge-text">Not Loaded</span>
+    </div>
+    <div class="theme-switcher">
+      <button class="theme-btn active" data-theme="dark"   title="Dark">🌙</button>
+      <button class="theme-btn"        data-theme="light"  title="Light">☀️</button>
+      <button class="theme-btn"        data-theme="ocean"  title="Ocean">🌊</button>
+      <button class="theme-btn"        data-theme="forest" title="Forest">🌿</button>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main Content ────────────────────────────────────────────────────────── -->
+<div class="main-wrapper">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <button class="sidebar-toggle" id="sidebar-toggle" title="Toggle sidebar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <div class="topbar-breadcrumb">
+      <span class="topbar-section" id="topbar-section">Keyboard</span>
+    </div>
+    <div class="topbar-pills">
+      <span class="tech-pill">Attention-GRU</span>
+      <span class="tech-pill">FedProx+FedNova</span>
+      <span class="tech-pill">DP-SGD</span>
+      <span class="tech-pill">RDP Accountant</span>
+      <span class="tech-pill hide-sm">Trigram Re-rank</span>
+      <span class="tech-pill hide-sm">INT8 TFLite</span>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         TAB: KEYBOARD
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-panel active" id="tab-keyboard">
+
+      <!-- Persona selector -->
+      <div class="section-label">
+        <span class="section-title">Typing Persona</span>
+        <span class="section-hint">Predictions adapt to the selected client's vocabulary</span>
+      </div>
+
+      <div class="persona-grid">
+        <button class="persona-card active" data-client="" data-emoji="🌐" data-color="#4f8ef7" data-rgb="79,142,247" data-name="Global">
+          <span class="persona-emoji">🌐</span>
+          <div class="persona-info">
+            <span class="persona-name">Global</span>
+            <span class="persona-sub">All clients</span>
+          </div>
+          <span class="persona-check">✓</span>
+        </button>
+        <button class="persona-card" data-client="1" data-emoji="💬" data-color="#3ecf8e" data-rgb="62,207,142" data-name="Social">
+          <span class="persona-emoji">💬</span>
+          <div class="persona-info">
+            <span class="persona-name">Social</span>
+            <span class="persona-sub">Casual chat</span>
+          </div>
+          <span class="persona-check">✓</span>
+        </button>
+        <button class="persona-card" data-client="2" data-emoji="💼" data-color="#f59e0b" data-rgb="245,158,11" data-name="Professional">
+          <span class="persona-emoji">💼</span>
+          <div class="persona-info">
+            <span class="persona-name">Professional</span>
+            <span class="persona-sub">Work &amp; email</span>
+          </div>
+          <span class="persona-check">✓</span>
+        </button>
+        <button class="persona-card" data-client="3" data-emoji="💻" data-color="#a78bfa" data-rgb="167,139,250" data-name="Tech">
+          <span class="persona-emoji">💻</span>
+          <div class="persona-info">
+            <span class="persona-name">Tech</span>
+            <span class="persona-sub">Developer</span>
+          </div>
+          <span class="persona-check">✓</span>
+        </button>
+        <button class="persona-card" data-client="4" data-emoji="🍳" data-color="#fb7185" data-rgb="251,113,133" data-name="Food">
+          <span class="persona-emoji">🍳</span>
+          <div class="persona-info">
+            <span class="persona-name">Food</span>
+            <span class="persona-sub">Lifestyle</span>
+          </div>
+          <span class="persona-check">✓</span>
+        </button>
+        <button class="persona-card" data-client="5" data-emoji="✈️" data-color="#38bdf8" data-rgb="56,189,248" data-name="Travel">
+          <span class="persona-emoji">✈️</span>
+          <div class="persona-info">
+            <span class="persona-name">Travel</span>
+            <span class="persona-sub">Explore</span>
+          </div>
+          <span class="persona-check">✓</span>
+        </button>
+      </div>
+
+      <!-- Keyboard card -->
+      <div class="keyboard-card" id="keyboard-card">
+
+        <!-- Suggestion bar -->
+        <div class="sug-bar">
+          <div class="sug-bar-pills" id="sug-bar-inner">
+            <span class="sug-placeholder">Start typing to see live predictions…</span>
+          </div>
+          <span class="sug-latency" id="sug-latency"></span>
+        </div>
+
+        <!-- Composed sentence display -->
+        <div class="composed-area" id="composed-display"></div>
+
+        <!-- Input -->
+        <div class="kb-input-wrap">
+          <div class="kb-input-box">
+            <span class="kb-tone-emoji" id="kb-tone-indicator">🌐</span>
+            <input
+              id="kb-input"
+              type="text"
+              placeholder="Type here… predictions appear live above"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button class="kb-clear-btn" id="kb-clear-btn" title="Clear (Esc)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+          <div class="kb-shortcuts">
+            <kbd>Tab</kbd> accept top &nbsp;·&nbsp;
+            <kbd>Enter</kbd> predict &nbsp;·&nbsp;
+            <kbd>Esc</kbd> clear
+          </div>
+        </div>
+
+        <!-- Confidence breakdown -->
+        <div id="kb-confidence" class="conf-panel hidden">
+          <div class="conf-panel-head">
+            <span class="conf-panel-title">Confidence Breakdown</span>
+            <span id="kb-model-label" class="model-tag"></span>
+          </div>
+          <div id="kb-confidence-rows"></div>
+        </div>
+
+        <div id="kb-error" class="error-banner hidden"></div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon-wrap">⚡</div>
+          <span class="stat-val" id="stat-predictions">0</span>
+          <span class="stat-lbl">Predictions Made</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrap">✍️</div>
+          <span class="stat-val" id="stat-words">0</span>
+          <span class="stat-lbl">Words Composed</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrap">🎯</div>
+          <span class="stat-val" id="stat-conf">—</span>
+          <span class="stat-lbl">Top Confidence</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrap">🎭</div>
+          <span class="stat-val" id="stat-tone">Global</span>
+          <span class="stat-lbl">Active Persona</span>
+        </div>
+      </div>
+
+      <!-- Quick test sentences -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <span class="card-icon">💡</span>
+            <h2>Quick Test Sentences</h2>
+          </div>
+          <span class="card-hint">Click any sentence · then Tab through suggestions</span>
+        </div>
+        <div class="preset-grid" id="preset-grid"></div>
+      </div>
+
+    </div><!-- /tab-keyboard -->
+
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         TAB: TRAIN
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-panel" id="tab-train">
+
+      <div class="page-hero">
+        <div class="page-hero-icon">🚀</div>
+        <div>
+          <div class="page-hero-title">Federated Training</div>
+          <div class="page-hero-sub">Train the Attention-GRU model across 5 simulated on-device clients using FedProx + FedNova aggregation with DP-SGD privacy guarantees and cosine LR decay.</div>
+        </div>
+      </div>
+
+      <!-- Config cards -->
+      <div class="config-grid" id="config-grid">
+        <div class="config-card">
+          <div class="config-icon">🔄</div>
+          <span class="config-val" id="cfg-rounds">25</span>
+          <span class="config-lbl">FL Rounds</span>
+        </div>
+        <div class="config-card">
+          <div class="config-icon">📱</div>
+          <span class="config-val">5</span>
+          <span class="config-lbl">Clients</span>
+        </div>
+        <div class="config-card">
+          <div class="config-icon">🔁</div>
+          <span class="config-val" id="cfg-epochs">4</span>
+          <span class="config-lbl">Local Epochs</span>
+        </div>
+        <div class="config-card">
+          <div class="config-icon">⚖️</div>
+          <span class="config-val" id="cfg-mu">0.01</span>
+          <span class="config-lbl">FedProx μ</span>
+        </div>
+        <div class="config-card">
+          <div class="config-icon">✂️</div>
+          <span class="config-val" id="cfg-clip">1.0</span>
+          <span class="config-lbl">DP Clip Norm</span>
+        </div>
+        <div class="config-card">
+          <div class="config-icon">🔊</div>
+          <span class="config-val" id="cfg-noise">0.1</span>
+          <span class="config-lbl">DP Noise σ</span>
+        </div>
+        <div class="config-card" id="cfg-vocab-card" style="display:none">
+          <div class="config-icon">📚</div>
+          <span class="config-val" id="cfg-vocab">—</span>
+          <span class="config-lbl">Vocab Size</span>
+        </div>
+        <div class="config-card" id="cfg-params-card" style="display:none">
+          <div class="config-icon">🧠</div>
+          <span class="config-val" id="cfg-params">—</span>
+          <span class="config-lbl">Model Params</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <span class="card-icon">⚙️</span>
+            <h2>Start Training</h2>
+          </div>
+        </div>
+        <div class="train-action-row">
+          <button class="btn btn-primary btn-lg" id="btn-train">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+            Train Model
+          </button>
+          <div class="train-progress-block">
+            <div class="train-progress-header">
+              <span id="train-status-text" class="train-status-text">Ready to train</span>
+              <span id="train-pct-label" class="train-pct-label">0%</span>
+            </div>
+            <div class="train-progress-wrap" id="train-progress-wrap">
+              <div class="train-progress-bar" id="train-progress-bar"></div>
+              <div class="train-progress-glow" id="train-progress-glow"></div>
+            </div>
+          </div>
+        </div>
+        <div id="train-log" class="train-log hidden"></div>
+      </div>
+
+      <!-- Training chart -->
+      <div class="card" id="train-chart-card" style="display:none">
+        <div class="card-head">
+          <div class="card-head-left">
+            <span class="card-icon">📈</span>
+            <h2>Training Progress</h2>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-dot" style="background:#4f8ef7"></span><span>Loss</span>
+            <span class="legend-dot" style="background:#3ecf8e"></span><span>Accuracy</span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="train-chart" height="200"></canvas>
+        </div>
+      </div>
+
+    </div><!-- /tab-train -->
+
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         TAB: PERSONALIZE
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-panel" id="tab-personal">
+
+      <div class="page-hero">
+        <div class="page-hero-icon">🎯</div>
+        <div>
+          <div class="page-hero-title">On-Device Personalization</div>
+          <div class="page-hero-sub">Fine-tune the final Dense head per client on local data. Freezes all layers except the output layer — MAML-inspired with early stopping to prevent overfitting.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <span class="card-icon">⚙️</span>
+            <h2>Run Personalization</h2>
+          </div>
+        </div>
+        <div class="train-action-row">
+          <button class="btn btn-primary btn-lg" id="btn-personalize">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+            Personalize All Clients
+          </button>
+          <button class="btn btn-ghost" id="btn-personalize-retrain">↺ Force Retrain</button>
+          <span class="train-status-text" id="personalize-status-text"></span>
+        </div>
+      </div>
+
+      <div id="personalize-results" class="client-results hidden"></div>
+
+    </div><!-- /tab-personal -->
+
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         TAB: AUDIT
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-panel" id="tab-audit">
+
+      <div class="page-hero">
+        <div class="page-hero-icon">🔍</div>
+        <div>
+          <div class="page-hero-title">Privacy Audit</div>
+          <div class="page-hero-sub">Rényi DP accountant · membership inference attack · gradient leakage cosine similarity · weight sensitivity analysis. Full audit report with per-client breakdown.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <span class="card-icon">🛡️</span>
+            <h2>Run Full Privacy Audit</h2>
+          </div>
+        </div>
+        <div class="train-action-row">
+          <button class="btn btn-primary btn-lg" id="btn-audit">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            Run Privacy Audit
+          </button>
+          <span class="train-status-text" id="audit-status-text"></span>
+        </div>
+      </div>
+
+      <div id="audit-results" class="hidden"></div>
+
+    </div><!-- /tab-audit -->
+
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-brand">🔐 FedKeyboard</span>
+      <span class="footer-sep">·</span>
+      <span>Attention-GRU</span>
+      <span class="footer-sep">·</span>
+      <span>FedProx + FedNova</span>
+      <span class="footer-sep">·</span>
+      <span>DP-SGD</span>
+      <span class="footer-sep">·</span>
+      <span>RDP Accountant</span>
+      <span class="footer-sep">·</span>
+      <span>Trigram Re-ranking</span>
+      <span class="footer-sep">·</span>
+      <span>INT8 TFLite</span>
+    </div>
+  </footer>
+
+</div><!-- /main-wrapper -->
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
